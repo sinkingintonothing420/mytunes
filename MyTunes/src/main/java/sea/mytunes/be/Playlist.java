@@ -1,29 +1,40 @@
 package sea.mytunes.be;
 
 public class Playlist {
+
     private int playlistId;
-    private String name;
+    private String playlistName;
 
-    //creation of playlist
-    public Playlist(String name)
-    {
-        this.name = name;
 
-    }
-    // editing a playlist from the database
-    public Playlist(int playlistId, String name){
+    //exising playlist
+    public Playlist(int playlistId, String playlistName){
         this.playlistId = playlistId;
-        this.name = name;
+        this.playlistName = playlistName;
+    }
 
+    public Playlist(String playlistName){
+        this.playlistName = playlistName;
     }
 
     public int getPlaylistId(){
+
         return playlistId;
     }
 
-    public String getName()
-    {
+    public void setPlaylistId(int playlistId){
 
-        return name;
+        this.playlistId = playlistId;
     }
+
+    public String getPlaylistName(){
+
+        return playlistName;
+    }
+
+    public void getPlaylistName(String playlistName){
+
+        this.playlistName = playlistName;
+    }
+
+
 }
