@@ -109,6 +109,35 @@ public class MyTunesController
                                 : selectedPlaylist.songs));
 
         setupPlaybackSelection();
+        // Let the user move the slider without the player pulling it back.
+        sliderPlayback.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, event -> {
+            if (event.isPrimaryButtonDown())
+            {
+                sliderPlayback.setValueChanging(true);
+            }
+        });
+
+        // Jump to the chosen time when the user releases the mouse.
+        sliderPlayback.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, event -> {
+            if (event.getButton() != javafx.scene.input.MouseButton.PRIMARY)
+            {
+                return;
+            }
+
+            sliderPlayback.setValueChanging(false);
+
+            if (player == null)
+            {
+                return;
+            }
+
+            double totalSeconds = player.getTotalDuration().toSeconds();
+            if (Double.isFinite(totalSeconds) && totalSeconds > 0)
+            {
+                double position = Math.min(sliderPlayback.getValue(), totalSeconds);
+                player.seek(javafx.util.Duration.seconds(position));
+            }
+        });
     }
 
     // Top: Playback controls
