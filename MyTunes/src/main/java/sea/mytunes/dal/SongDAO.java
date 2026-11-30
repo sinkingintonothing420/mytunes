@@ -9,10 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SongDAO {
-    String sql = "SELECT * FROM Song";
-    String add = "INSERT INTO Song (title, artist, category, time) VALUES (?,?,?,?)";
-    String update = "UPDATE Song SET title = ?, artist = ?, category = ?, time = ? WHERE song_id = ?";
-    String del = "DELETE FROM Song WHERE song_id = ?";
+    private final String sql = "SELECT * FROM Song";
+    private final String add = "INSERT INTO Song (title, artist, category, time) VALUES (?,?,?,?)";
+    private final String update = "UPDATE Song SET title = ?, artist = ?, category = ?, time = ? WHERE song_id = ?";
+    private final String del = "DELETE FROM Song WHERE song_id = ?";
 
 
     public List<Song> getAllSongs() throws SQLException{
