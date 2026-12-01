@@ -1,6 +1,7 @@
 package sea.mytunes.bll;
 
 import sea.mytunes.be.Playlist;
+import sea.mytunes.be.PlaylistSong;
 import sea.mytunes.be.Song;
 import sea.mytunes.dal.PlaylistDAO;
 import sea.mytunes.dal.PlaylistSongDAO;
@@ -12,10 +13,12 @@ import java.util.List;
 public class PlaylistManager {
     private PlaylistDAO playlistDAO;
     private SongDAO songDAO;
+    private PlaylistSongDAO playlistSongDAO;
 
     public PlaylistManager() {
         playlistDAO = new PlaylistDAO();
         songDAO = new SongDAO();
+        playlistSongDAO = new PlaylistSongDAO();
     }
 
     // Gets all playlists
@@ -31,7 +34,6 @@ public class PlaylistManager {
         }
 
         Playlist playlist = new Playlist(playlistName.trim());
-
 
         playlistDAO.addPlaylist(playlist);
     }
@@ -50,24 +52,28 @@ public class PlaylistManager {
     }
 
     //get songs from a playlist
-    public List<Song> getSongs(Playlist playlist){
+    public List<Song> getSongsFromPlaylist(int playlistId) throws SQLException {
 
-        return playlistDAO.getSongs(playlist);
+        return playlistSongDAO.getAllPlaylistsongs(playlistId);
     }
+
 
     //adds a song to a chosen playlist and changes are saved in db
-    public void addSongToPlaylist(Playlist playlist, Song song){
-
-        PlaylistSongDAO.addPlaylistSong(playlist.getPlaylistId(), song.getId());
+    public void addSongToPlaylist(PlaylistSong playlistSong){
+        try {
+            playlistSongDAO.addPlaylistSong(playlistSong);
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not add song to playlist", e);
+        }
     }
-
 
     //removes a song from a specific playlist and changes are saved in db
-    public void removeSongFromPlaylist(Playlist playlist, Song song) throws Exception {
+    public void deleteSongFromPlaylist(Playlist playlist, Song song) throws Exception {
 
         // DAL removes connection between playlist and specific song
-        playlistDAO.removeSongFromPlaylist(playlist.getPlaylistId(), song.getId());
+        playlistSongDAO.deletePlaylist(playlist.getPlaylistId());
     }
+
 
     public void moveSongFromPlaylist(Playlist playlist, int oldIndex, int newIndex){
         Song song = playlist.getSongs().remove(oldIndex);
@@ -83,6 +89,5 @@ public class PlaylistManager {
         //deletes song from database
         songDAO.deleteSong(song.getId());
     }
-
 
 }
