@@ -2,9 +2,10 @@ package sea.mytunes.bll;
 
 import sea.mytunes.be.Song;
 import sea.mytunes.dal.SongDAO;
+import java.sql.SQLException;
 import java.util.List;
 
-public class SongManager {
+public class SongManager{
     private SongDAO songDAO;
 
     public SongManager() {
@@ -39,6 +40,7 @@ public class SongManager {
         songDAO.addSong(newSong);
     }
 
+
     //saves changes made, when a user edits a song
     public void editSong(Song song, String title, String artist, String category, String time, String filePath) throws Exception {
         song.setTitle(title.trim());
@@ -50,9 +52,9 @@ public class SongManager {
         songDAO.updateSong(song.getId(), song);
     }
 
+
     //searching for songs in the list
-    public List<Song> searchSongs(String searchText)
-    {
+    public List<Song> searchSongs(String searchText) throws SQLException {
         if(searchText == null || searchText.isBlank()){
             return songDAO.getAllSongs();
         }
