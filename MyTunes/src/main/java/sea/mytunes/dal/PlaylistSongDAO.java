@@ -17,7 +17,7 @@ public class PlaylistSongDAO {
     private final String update = "UPDATE PlaylistSong SET name = ? WHERE playlist_id = ?";
     private final String del = "DELETE FROM PlaylistSong WHERE playlist_id = ?";
 
-    public List<Song> getAllPlaylistsongs(int platlistId) throws SQLException {
+    public List<Song> getAllPlaylistsongs(int playlistId) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
         List<Song> playlistsongs = new ArrayList<>();
 
