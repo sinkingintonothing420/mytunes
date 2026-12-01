@@ -3,11 +3,11 @@ package sea.mytunes.be;
 public class Song
 {
     private int id;
-    private String title;
-    private String artist;
-    private String category;
-    private String time;
-    private String filePath;
+    private final String title;
+    private final String artist;
+    private final String category;
+    private final String time;
+    private final String filePath;
 
     // Store the values received from the song form (adding new song to db)
     public Song(String title, String artist, String category, String time, String filePath)
