@@ -2,8 +2,11 @@ package sea.mytunes.bll;
 
 import sea.mytunes.be.Playlist;
 import sea.mytunes.be.Song;
+import sea.mytunes.dal.PlaylistDAO;
+import sea.mytunes.dal.PlaylistSongDAO;
 import sea.mytunes.dal.SongDAO;
 
+import java.sql.SQLException;
 import java.util.List;
 
 public class PlaylistManager {
@@ -16,7 +19,8 @@ public class PlaylistManager {
     }
 
     // Gets all playlists
-    public List<Playlist> getAllPlaylists() {
+    public List<Playlist> getAllPlaylists() throws SQLException {
+
         return playlistDAO.getAllPlaylists();
     }
 
@@ -29,13 +33,17 @@ public class PlaylistManager {
         Playlist playlist = new Playlist(playlistName.trim());
 
 
-        playlistDAO.createPlaylist(playlist);
+        playlistDAO.addPlaylist(playlist);
     }
 
     //deletes a specific playlist
-    public void deletePlaylist(String playlistName) throws Exception{
-        if(playlistName == null || playlistName.trim().isEmpty()){
-            throw new Exception("Playlist name cannot be empty");
+    public void deletePlaylist(Playlist playlist) throws Exception{
+        if (playlist == null) {
+            throw new Exception("Playlist cannot be null");
+        }
+
+        if (playlist.getPlaylistId() <= 0) {
+            throw new Exception("Invalid playlist ID");
         }
 
         playlistDAO.deletePlaylist(playlist.getPlaylistId());
@@ -50,7 +58,7 @@ public class PlaylistManager {
     //adds a song to a chosen playlist and changes are saved in db
     public void addSongToPlaylist(Playlist playlist, Song song){
 
-        playlistDAO.addSongToPlaylist(playlist.getPlaylistId(), song.getId());
+        PlaylistSongDAO.addPlaylistSong(playlist.getPlaylistId(), song.getId());
     }
 
 
@@ -62,9 +70,10 @@ public class PlaylistManager {
     }
 
     public void moveSongFromPlaylist(Playlist playlist, int oldIndex, int newIndex){
-        Song song = playlist.getSongs(playlist).remove(oldIndex);
-        playlist.getSongs(playlist).add(newIndex, song);
+        Song song = playlist.getSongs().remove(oldIndex);
+        playlist.getSongs().add(newIndex, song);
     }
+
 
     // user is deleting the song from the app
     public void deleteSongFromApplication(Song song) throws Exception {

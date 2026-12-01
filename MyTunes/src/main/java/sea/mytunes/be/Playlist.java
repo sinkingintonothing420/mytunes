@@ -1,8 +1,12 @@
 package sea.mytunes.be;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Playlist {
     private int playlistId;
     private String name;
+    private List<Song> songs = new ArrayList<>();
 
     //creation of playlist
     public Playlist(String name)
@@ -25,5 +29,9 @@ public class Playlist {
     {
 
         return name;
+    }
+
+    public List<Song> getSongs(){
+        return songs;
     }
 }

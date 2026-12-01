@@ -10,7 +10,6 @@ import java.util.List;
 public class MusicManager {
 
     private MediaPlayer player;
-    private Song currentSong;
     private List<Song> playbackList;
     private int playbackIndex = -1;
 
@@ -23,8 +22,6 @@ public class MusicManager {
             player.stop();
             player.dispose();
         }
-
-        currentSong = song;
 
         if(playbackList != null){
             playbackIndex = playbackList.indexOf(song);
@@ -57,17 +54,21 @@ public class MusicManager {
         if(playbackList == null || playbackList.isEmpty()){
             return;
         }
-        
+
         if(playbackIndex < playbackList.size() - 1){
             playbackIndex++;
             playSong(playbackList.get(playbackIndex));
         }
     }
+
     public void setPlaybackList(List<Song> songs) {
         playbackList = songs;
         playbackIndex = -1;
     }
 
 }
+
+
+
 
 
