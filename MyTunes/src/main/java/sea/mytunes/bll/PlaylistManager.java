@@ -5,89 +5,99 @@ import sea.mytunes.be.PlaylistSong;
 import sea.mytunes.be.Song;
 import sea.mytunes.dal.PlaylistDAO;
 import sea.mytunes.dal.PlaylistSongDAO;
-import sea.mytunes.dal.SongDAO;
 
 import java.sql.SQLException;
 import java.util.List;
 
 public class PlaylistManager {
-    private PlaylistDAO playlistDAO;
-    private SongDAO songDAO;
-    private PlaylistSongDAO playlistSongDAO;
+    private final PlaylistDAO playlistDAO = new PlaylistDAO();
+    private final PlaylistSongDAO playlistSongDAO = new PlaylistSongDAO();
 
-    public PlaylistManager() {
-        playlistDAO = new PlaylistDAO();
-        songDAO = new SongDAO();
-        playlistSongDAO = new PlaylistSongDAO();
-    }
 
-    // Gets all playlists
+    // Gets all playlists and the songs in them
     public List<Playlist> getAllPlaylists() throws SQLException {
+        //fetches the playlist names + id's
+        List<Playlist> playlists = playlistDAO.getAllPlaylists();
 
-        return playlistDAO.getAllPlaylists();
-    }
-
-    //creates a new playlist
-    public void createPlaylist(String playlistName) throws Exception{
-        if (playlistName == null || playlistName.trim().isEmpty()) {
-            throw new Exception ("Playlist name cannot be empty");
+        //fetches songs for each playlist
+        for(Playlist p : playlists){
+            p.getSongs().addAll(playlistSongDAO.getSongsFromPlaylist(p.getPlaylistId()));
         }
 
-        Playlist playlist = new Playlist(playlistName.trim());
-
-        playlistDAO.addPlaylist(playlist);
+        return playlists;
     }
 
-    //deletes a specific playlist
-    public void deletePlaylist(Playlist playlist) throws Exception{
-        if (playlist == null) {
-            throw new Exception("Playlist cannot be null");
+    //creates a new playlist, validateName just checks if the field is empty, playlist is added to db
+    public Playlist createPlaylist(String name) throws Exception{
+        validateName(name);
+        Playlist p = new Playlist(name.trim());
+        playlistDAO.addPlaylist(p);
+        return p;
+    }
+
+    //first, songs from a playlist are removed and then the playlist itself gets deleted
+    public void deletePlaylist(int playlistId) throws Exception{
+        //fetch songs currently in playlist
+        List<Song> songs = playlistSongDAO.getSongsFromPlaylist(playlistId);
+
+        //removes each song
+        for(Song s : songs){
+            playlistSongDAO.removeSongFromPlaylist(playlistId, s.getId());
         }
 
-        if (playlist.getPlaylistId() <= 0) {
-            throw new Exception("Invalid playlist ID");
+        //once all songs gone, we delete playlist
+        playlistDAO.deletePlaylist(playlistId);
+    }
+
+    //lets user change the name of the playlist, also checks validation of new name
+    public void editPlaylist(Playlist playlist, String newName) throws Exception{
+        if(playlist == null) throw new Exception("Playlist cant be null");
+        validateName(newName);
+        playlist.setPlaylistName(newName.trim());
+        playlistDAO.updatePlaylist(playlist.getPlaylistId(), playlist);
+    }
+
+
+    //adds a song to the end of the playlist
+    public void addSongToPlaylist(int playlistId, int songId) throws SQLException {
+        int position = playlistSongDAO.getSongsFromPlaylist(playlistId).size();
+        PlaylistSong ps = new PlaylistSong(playlistId, songId, position);
+        playlistSongDAO.addPlaylistSong(ps);
+    }
+
+    //removes a song from a specific playlist and changes are saved in db (song stays in db though)
+    public void deleteSongFromPlaylist(int playlistId, int songId) throws SQLException {
+
+        playlistSongDAO.removeSongFromPlaylist(playlistId, songId);
+    }
+
+    //moves a song up and down in a playlist, updates its position/index in the db
+    public void moveSongInPlaylist(int playlistId, int songId, int newIndex) throws SQLException{
+        PlaylistSong ps = new PlaylistSong(playlistId, songId, newIndex);
+        playlistSongDAO.updatePlaylistSong(playlistId, ps);
+    }
+
+    //adds time of all songs in the playlist and returns a String as e.g. "10:45"
+    public String getPlaylistTime(List<Song> songs){
+        long total = 0;
+        for(Song s : songs) total += toSeconds(s.getTime());
+        return String.format("%d:%02d", total / 60, total % 60);
+    }
+
+    //helper method to check if the playlist name field is empty
+    private void validateName(String name) throws Exception{
+        if(name == null || name.isBlank()){
+            throw new Exception(("Playlist name cannot be empty"));
         }
-
-        playlistDAO.deletePlaylist(playlist.getPlaylistId());
     }
 
-    //get songs from a playlist
-    public List<Song> getSongsFromPlaylist(int playlistId) throws SQLException {
-
-        return playlistSongDAO.getAllPlaylistsongs(playlistId);
-    }
-
-
-    //adds a song to a chosen playlist and changes are saved in db
-    public void addSongToPlaylist(PlaylistSong playlistSong){
-        try {
-            playlistSongDAO.addPlaylistSong(playlistSong);
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not add song to playlist", e);
+    //converts time string like "3:35" into seconds
+    private long toSeconds(String time){
+        try{
+            String[] parts = time.split(":");
+            return Long.parseLong(parts[0]) * 60 + Long.parseLong(parts[1]);
+        } catch(Exception e){
+            return 0;
         }
     }
-
-    //removes a song from a specific playlist and changes are saved in db
-    public void deleteSongFromPlaylist(Playlist playlist, Song song) throws Exception {
-
-        // DAL removes connection between playlist and specific song
-        playlistSongDAO.deletePlaylist(playlist.getPlaylistId());
-    }
-
-
-    public void moveSongFromPlaylist(Playlist playlist, int oldIndex, int newIndex){
-        Song song = playlist.getSongs().remove(oldIndex);
-        playlist.getSongs().add(newIndex, song);
-    }
-
-
-    // user is deleting the song from the app
-    public void deleteSongFromApplication(Song song) throws Exception {
-        // removes song from all playlists
-        playlistDAO.removeSongFromAllPlaylists(song.getId());
-
-        //deletes song from database
-        songDAO.deleteSong(song.getId());
-    }
-
 }

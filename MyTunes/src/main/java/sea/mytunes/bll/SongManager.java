@@ -1,68 +1,81 @@
 package sea.mytunes.bll;
 
 import sea.mytunes.be.Song;
+import sea.mytunes.dal.PlaylistSongDAO;
 import sea.mytunes.dal.SongDAO;
 import java.sql.SQLException;
 import java.util.List;
 
 public class SongManager{
-    private SongDAO songDAO;
 
-    public SongManager() {
-        songDAO = new SongDAO();
+    private final SongDAO songDAO = new SongDAO();
+    private final PlaylistSongDAO playlistSongDAO = new PlaylistSongDAO();
 
+
+    //getting all the songs from the db
+    public List<Song> getAllSongs() throws SQLException{
+        return songDAO.getAllSongs();
     }
 
-    //added a trim so the user cannot just add empty spaces as a title etc.
-    public void addSong(String title, String artist, String category, String time, String filePath) throws Exception {
-        if (title == null || title.trim().isEmpty()) {
-            throw new Exception("Song title cannot be empty");
-        }
-
-        if (artist == null || artist.trim().isEmpty()) {
-            throw new Exception("Artist cannot be empty");
-        }
-
-        if(category == null || category.trim().isEmpty()){
-            throw new Exception("Category cannot be empty");
-        }
-
-        if (filePath == null || filePath.trim().isEmpty()) {
-            throw new Exception("Select a file");
-        }
-
-        if (time == null || time.trim().isEmpty()) {
-            throw new Exception("Song must be longer than 0 seconds");
-        }
-
-
-        Song newSong = new Song(title.trim(), artist.trim(), category.trim(), time.trim(), filePath.trim());
-        songDAO.addSong(newSong);
-    }
-
-
-    //saves changes made, when a user edits a song
-    public void editSong(Song song, String title, String artist, String category, String time, String filePath) throws Exception {
-        song.setTitle(title.trim());
-        song.setArtist(artist.trim());
-        song.setCategory(category.trim());
-        song.setTime(time);
-        song.setFilePath(filePath.trim());
-
-        songDAO.updateSong(song.getId(), song);
-    }
-
-
-    //searching for songs in the list
+    //searching for songs, if search field is empty it returns all songs
     public List<Song> searchSongs(String searchText) throws SQLException {
+        //if user cleared search field, show all songs
         if(searchText == null || searchText.isBlank()){
             return songDAO.getAllSongs();
         }
-
-        searchText = searchText.trim();
-
-        return songDAO.searchSongs(searchText);
+        //otherwise search db
+        return songDAO.searchSongs(searchText.trim());
     }
+
+
+    //saving a new song, validates/checks the fields before adding it to the database
+    public void addSong(Song song) throws Exception {
+        validate(song);
+        songDAO.addSong(song);
+    }
+
+
+    //saves changes made to an existing song, also uses validation method like adding a Song
+    public void editSong(Song song) throws Exception {
+        validate(song);
+        songDAO.updateSong(song.getId(), song);
+    }
+
+    //deletes a song from the app. Firstly it removes it from all playlists and then from the AllSongs list because of Foreign Key
+    public void deleteSong(int songId) throws Exception{
+        playlistSongDAO.removeSongFromAllPlaylist(songId);
+        songDAO.deleteSong(songId);
+    }
+
+    //helper method to check if all fields are filled out right by the user, also trims empty spaces
+    private void validate(Song song) throws Exception{
+        if (song.getTitle() == null || song.getTitle().trim().isEmpty()) {
+            throw new Exception("Song title cannot be empty");
+        }
+
+        if (song.getArtist() == null || song.getArtist().trim().isEmpty()) {
+            throw new Exception("Artist cannot be empty");
+        }
+
+        if(song.getCategory() == null || song.getCategory().trim().isEmpty()){
+            throw new Exception("Category cannot be empty");
+        }
+
+        if (song.getFilePath() == null || song.getFilePath().trim().isEmpty()) {
+            throw new Exception("Select a file");
+        }
+
+        if (song.getTime() == null || song.getTime().trim().isEmpty()) {
+            throw new Exception("Song must be longer than 0 seconds");
+        }
+
+        song.setTitle(song.getTitle().trim());
+        song.setArtist(song.getArtist().trim());
+        song.setCategory(song.getCategory().trim());
+        song.setFilePath(song.getFilePath().trim());
+        song.setTime(song.getTime().trim());
+    }
+
 
 }
 

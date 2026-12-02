@@ -9,11 +9,16 @@ public class Playlist {
     private List<Song> songs = new ArrayList<>();
 
     //creation of playlist
-    public Playlist(String name)
+    public void setPlaylistName(String name)
     {
         this.name = name;
 
     }
+
+    public Playlist(String name) {
+        this.name = name;
+    }
+
     // editing a playlist from the database
     public Playlist(int playlistId, String name){
         this.playlistId = playlistId;
