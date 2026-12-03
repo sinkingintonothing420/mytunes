@@ -53,10 +53,7 @@ public class SongDAO {
                 stmt.setString(1, song.getTitle());
                 stmt.setString(2, song.getArtist());
                 stmt.setString(3, song.getCategory());
-                String[] parts = song.getTime().trim().split(":");
-                int minutes = Integer.parseInt(parts[0]);
-                int seconds = Integer.parseInt(parts[1]);
-                stmt.setInt(4, minutes * 60 + seconds);
+                stmt.setInt(4, song.getTimeInSeconds());
                 stmt.setString(5, song.getFilePath());
                 stmt.executeUpdate();
             }
@@ -71,10 +68,7 @@ public class SongDAO {
                     stmt.setString(1, song.getTitle());
                     stmt.setString(2, song.getArtist());
                     stmt.setString(3, song.getCategory());
-                    String[] parts = song.getTime().trim().split(":");
-                    int minutes = Integer.parseInt(parts[0]);
-                    int seconds = Integer.parseInt(parts[1]);
-                    stmt.setInt(4, minutes * 60 + seconds);
+                    stmt.setInt(4, song.getTimeInSeconds());
                     stmt.setString(5, song.getFilePath());
                     stmt.setInt(6, songId);
                     stmt.executeUpdate();

@@ -1,7 +1,6 @@
 package sea.mytunes.be;
 
-public class Song
-{
+public class Song {
     private int id;
     private String title;
     private String artist;
@@ -10,8 +9,8 @@ public class Song
     private String filePath;
 
     // Store the values received from the song form (adding new song to db)
-    public Song(String title, String artist, String category, String time, String filePath)
-    {
+    public Song(String title, String artist, String category, String time, String filePath) {
+
         this.title = title;
         this.artist = artist;
         this.category = category;
@@ -19,28 +18,33 @@ public class Song
         this.filePath = filePath;
     }
 
-    public int getId(){
+    public int getId() {
         return id;
     }
 
-    public String getTitle()
-    {
+    public String getTitle() {
         return title;
     }
 
-    public String getArtist()
-    {
+    public String getArtist() {
         return artist;
     }
 
-    public String getCategory()
-    {
+    public String getCategory() {
         return category;
     }
 
-    public String getTime()
-    {
+    public String getTime() {
         return time;
+    }
+
+    public int getTimeInSeconds()
+    {
+        String[] parts = time.trim().split(":");
+        int minutes = Integer.parseInt(parts[0]);
+        int seconds = Integer.parseInt(parts[1]);
+
+        return minutes * 60 + seconds;
     }
 
     public String getFilePath() {
