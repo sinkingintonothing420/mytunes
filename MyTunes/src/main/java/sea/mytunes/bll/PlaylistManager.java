@@ -72,9 +72,9 @@ public class PlaylistManager {
     }
 
     //moves a song up and down in a playlist, updates its position/index in the db
-    public void moveSongInPlaylist(int playlistId, int songId, int newIndex) throws SQLException{
-        PlaylistSong ps = new PlaylistSong(playlistId, songId, newIndex);
-        playlistSongDAO.updatePlaylistSong(playlistId, ps);
+    public void moveSongInPlaylist(int playlistId, int songId, int neighbourSongId)
+            throws SQLException {
+        playlistSongDAO.swapSongPositions(playlistId, songId, neighbourSongId);
     }
 
     //adds time of all songs in the playlist and returns a String as e.g. "10:45"

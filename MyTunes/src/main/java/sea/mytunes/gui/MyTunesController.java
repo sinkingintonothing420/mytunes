@@ -585,15 +585,26 @@ public class MyTunesController {
         int index = listPlaylistSongs.getSelectionModel().getSelectedIndex();
         int newIndex = index + direction;
 
-        // Stop if no song is selected or the move would go past either end.
+        // Stop if the song cannot move in this direction.
         if (playlist == null || index < 0 || index >= playlist.songs.size()
                 || newIndex < 0 || newIndex >= playlist.songs.size()) {
             return;
         }
 
-        // Move the song within the selected playlist and keep it selected.
-        Song song = playlist.songs.remove(index);
-        playlist.songs.add(newIndex, song);
+        Song song = playlist.songs.get(index);
+        Song neighbour = playlist.songs.get(newIndex);
+
+        try {
+            playlistManager.moveSongInPlaylist(
+                    playlist.playlist.getPlaylistId(), song.getId(), neighbour.getId());
+        } catch (java.sql.SQLException e) {
+            new Alert(Alert.AlertType.ERROR, "Could not move the song: " + e.getMessage())
+                    .showAndWait();
+            return;
+        }
+
+        // Refresh the list after the database saves the move.
+        java.util.Collections.swap(playlist.songs, index, newIndex);
         showPlaylistSongs(playlist.songs);
         listPlaylistSongs.getSelectionModel().select(newIndex);
     }
@@ -684,12 +695,13 @@ public class MyTunesController {
             allSongs.remove(selectedSong);
 
             // Remove every occurrence of the song from all playlists.
+            // Remove the deleted song from every playlist by its database ID.
             for (PlaylistRow playlist : tablePlaylists.getItems()) {
-                playlist.songs.removeIf(song -> song == selectedSong);
+                playlist.songs.removeIf(song -> song.getId() == selectedSong.getId());
             }
 
             // Release the loaded song so it cannot be resumed after deletion.
-            if (currentSong == selectedSong) {
+            if (currentSong != null && currentSong.getId() == selectedSong.getId()) {
                 if (player != null) {
                     player.dispose();
                     player = null;

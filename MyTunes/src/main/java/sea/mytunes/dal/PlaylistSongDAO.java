@@ -60,6 +60,36 @@ public class PlaylistSongDAO {
         }
     }
 
+    public void swapSongPositions(int playlistId, int firstSongId, int secondSongId)
+            throws SQLException {
+        // Each song takes the position of its neighbour.
+        String sql = """
+            UPDATE song
+            SET [position] = neighbour.[position]
+            FROM dbo.PlaylistSong AS song
+            JOIN dbo.PlaylistSong AS neighbour
+                ON neighbour.playlist_id = song.playlist_id
+                AND neighbour.song_id <> song.song_id
+            WHERE song.playlist_id = ?
+                AND song.song_id IN (?, ?)
+                AND neighbour.song_id IN (?, ?)
+                AND song.[position] <> neighbour.[position]
+            """;
+
+        try (Connection con = new DatabaseConnect().getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+            stmt.setInt(1, playlistId);
+            stmt.setInt(2, firstSongId);
+            stmt.setInt(3, secondSongId);
+            stmt.setInt(4, firstSongId);
+            stmt.setInt(5, secondSongId);
+
+            if (stmt.executeUpdate() != 2) {
+                throw new SQLException("Could not swap the two song positions.");
+            }
+        }
+    }
+
     public void updatePlaylistSong(int playlistId, PlaylistSong playlistsong) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
 
