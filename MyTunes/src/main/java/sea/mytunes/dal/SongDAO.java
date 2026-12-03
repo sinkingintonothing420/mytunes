@@ -10,7 +10,8 @@ import java.util.List;
 
 public class SongDAO {
     private final String sql = "SELECT * FROM Song";
-    private final String add = "INSERT INTO Song (title, artist, category, time) VALUES (?,?,?,?)";
+    private final String add =
+            "INSERT INTO Song (title, artist, category, time, filePath) VALUES (?, ?, ?, ?, ?)";
     private final String update = "UPDATE Song SET title = ?, artist = ?, category = ?, time = ? WHERE song_id = ?";
     private final String del = "DELETE FROM Song WHERE song_id = ?";
 
@@ -22,17 +23,22 @@ public class SongDAO {
         try(Connection con = db.getConnection();
             PreparedStatement stmt = con.prepareStatement(sql);
             ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()){
-                    Song song = new Song(
-                            rs.getString("title"),
-                            rs.getString("artist"),
-                            rs.getString("category"),
-                            rs.getString("time"),
-                            null); // need to fix
+            while (rs.next()) {
+                int totalSeconds = rs.getInt("time");
+                String duration = String.format("%d:%02d",
+                        totalSeconds / 60, totalSeconds % 60);
 
-                        songs.add(song);
+                Song song = new Song(
+                        rs.getInt("song_id"),
+                        rs.getString("title"),
+                        rs.getString("artist"),
+                        rs.getString("category"),
+                        duration,
+                        rs.getString("filePath")
+                );
 
-                }
+                songs.add(song);
+            }
 
             }
         return songs;
@@ -46,7 +52,11 @@ public class SongDAO {
                 stmt.setString(1, song.getTitle());
                 stmt.setString(2, song.getArtist());
                 stmt.setString(3, song.getCategory());
-                stmt.setString(4, song.getTime());
+                String[] parts = song.getTime().trim().split(":");
+                int minutes = Integer.parseInt(parts[0]);
+                int seconds = Integer.parseInt(parts[1]);
+                stmt.setInt(4, minutes * 60 + seconds);
+                stmt.setString(5, song.getFilePath());
                 stmt.executeUpdate();
             }
         }
@@ -60,7 +70,10 @@ public class SongDAO {
                     stmt.setString(1, song.getTitle());
                     stmt.setString(2, song.getArtist());
                     stmt.setString(3, song.getCategory());
-                    stmt.setString(4, song.getTime());
+                    String[] parts = song.getTime().trim().split(":");
+                    int minutes = Integer.parseInt(parts[0]);
+                    int seconds = Integer.parseInt(parts[1]);
+                    stmt.setInt(4, minutes * 60 + seconds);
                     stmt.setInt(5, songId);
                     stmt.executeUpdate();
 
