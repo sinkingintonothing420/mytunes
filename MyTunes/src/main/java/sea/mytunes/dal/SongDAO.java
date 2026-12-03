@@ -79,4 +79,20 @@ public class SongDAO {
 
 
             }
+
+    public List<Song> searchSongs(String searchText) throws SQLException {
+        String query = searchText.trim().toLowerCase(java.util.Locale.ROOT);
+        List<Song> matches = new ArrayList<>();
+
+        for (Song song : getAllSongs()) {
+            String title = song.getTitle().toLowerCase(java.util.Locale.ROOT);
+            String artist = song.getArtist().toLowerCase(java.util.Locale.ROOT);
+
+            if (title.contains(query) || artist.contains(query)) {
+                matches.add(song);
+            }
+        }
+
+        return matches;
+    }
         }

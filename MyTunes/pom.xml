@@ -42,6 +42,11 @@
       <artifactId>mssql-jdbc</artifactId>
       <version>13.6.2.jre11</version>
     </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-media</artifactId>
+      <version>21.0.6</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -64,7 +69,7 @@
             <!-- Default configuration for running with: mvn clean javafx:run -->
             <id>default-cli</id>
             <configuration>
-              <mainClass>sea.mytunes/sea.mytunes.MyTunesApplication</mainClass>
+              <mainClass>sea.mytunes.Launcher</mainClass>
               <launcher>app</launcher>
               <jlinkZipName>app</jlinkZipName>
               <jlinkImageName>app</jlinkImageName>

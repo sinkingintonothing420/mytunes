@@ -63,7 +63,7 @@ public class PlaylistSongDAO {
              PreparedStatement stmt = con.prepareStatement(update)) {
 
             stmt.setInt(1, playlistsong.getPosition());
-            stmt.setInt(2, playlistId());
+            stmt.setInt(2, playlistId);
             stmt.setInt(3, playlistsong.getSongId());
             stmt.executeUpdate();
         }
