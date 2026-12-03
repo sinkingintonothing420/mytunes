@@ -28,14 +28,18 @@ public class PlaylistSongDAO {
             stmt.setInt(1, playlistId);
             ResultSet rs = stmt.executeQuery();
             while (rs.next()){
+                int totalSeconds = rs.getInt("time");
+                String duration = String.format("%d:%02d",
+                        totalSeconds / 60, totalSeconds % 60);
+
                 Song song = new Song(
                         rs.getInt("song_id"),
                         rs.getString("title"),
                         rs.getString("artist"),
                         rs.getString("category"),
-                        rs.getString("time"),
-                        rs.getString("filePath")); // fix or move
-
+                        duration,
+                        rs.getString("filePath")
+                );
 
                 playlistsongs.add(song);
 

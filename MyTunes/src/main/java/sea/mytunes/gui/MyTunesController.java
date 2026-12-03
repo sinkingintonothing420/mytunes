@@ -12,6 +12,8 @@ import javafx.stage.Stage;
 import javafx.util.Callback;
 import sea.mytunes.be.Song;
 import sea.mytunes.bll.SongManager;
+import sea.mytunes.be.Playlist;
+import sea.mytunes.bll.PlaylistManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -77,16 +79,19 @@ public class MyTunesController {
     private String activeSearch = "";
 
     // Each playlist row keeps its own list of songs.
+    private final PlaylistManager playlistManager = new PlaylistManager();
+
     private static class PlaylistRow {
+        private final Playlist playlist;
         private final String name;
         private final List<Song> songs;
 
-        private PlaylistRow(String name, List<Song> songs) {
-            this.name = name;
-            this.songs = songs;
+        private PlaylistRow(Playlist playlist) {
+            this.playlist = playlist;
+            this.name = playlist.getName();
+            this.songs = playlist.getSongs();
         }
     }
-
     // Set up the tables and playlist selection.
     @FXML
     private void initialize() {
@@ -151,6 +156,7 @@ public class MyTunesController {
             }
         });
         loadSongsFromDatabase();
+        loadPlaylistsFromDatabase();
     }
 
     // Top: Playback controls
@@ -409,7 +415,15 @@ public class MyTunesController {
 
         // Remove the selected row only after the user confirms.
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
-            tablePlaylists.getItems().remove(selectedIndex);
+            PlaylistRow selectedRow = tablePlaylists.getItems().get(selectedIndex);
+
+            try {
+                playlistManager.deletePlaylist(selectedRow.playlist.getPlaylistId());
+                loadPlaylistsFromDatabase();
+            } catch (Exception e) {
+                new Alert(Alert.AlertType.ERROR, "Could not delete the playlist: " + e.getMessage())
+                        .showAndWait();
+            }
         }
     }
 
@@ -424,16 +438,17 @@ public class MyTunesController {
             window.initModality(Modality.WINDOW_MODAL);
 
             PlaylistFormController formController = loader.getController();
+            PlaylistRow selectedRow = selectedIndex >= 0
+                    ? tablePlaylists.getItems().get(selectedIndex)
+                    : null;
 
-            // When editing, fill in the current name.
-            if (selectedIndex >= 0) {
-                window.setTitle("Edit Playlist");
-                formController.fillForm(tablePlaylists.getItems().get(selectedIndex).name);
-            } else {
+            if (selectedRow == null) {
                 window.setTitle("New Playlist");
+            } else {
+                window.setTitle("Edit Playlist");
+                formController.fillForm(selectedRow.name);
             }
 
-            // Wait for the form to close before reading the name.
             window.showAndWait();
 
             String playlistName = formController.getSavedName();
@@ -441,21 +456,51 @@ public class MyTunesController {
                 return;
             }
 
-            if (selectedIndex >= 0) {
-                PlaylistRow oldPlaylist = tablePlaylists.getItems().get(selectedIndex);
-                PlaylistRow renamedPlaylist = new PlaylistRow(playlistName, oldPlaylist.songs);
-                tablePlaylists.getItems().set(selectedIndex, renamedPlaylist);
-                tablePlaylists.getSelectionModel().select(renamedPlaylist);
-            } else {
-                PlaylistRow newPlaylist = new PlaylistRow(playlistName, new ArrayList<>());
-                tablePlaylists.getItems().add(newPlaylist);
-                tablePlaylists.getSelectionModel().select(newPlaylist);
+            try {
+                if (selectedRow == null) {
+                    playlistManager.createPlaylist(playlistName);
+                } else {
+                    playlistManager.editPlaylist(selectedRow.playlist, playlistName);
+                }
+
+                loadPlaylistsFromDatabase();
+            } catch (Exception e) {
+                new Alert(Alert.AlertType.ERROR,
+                        "Could not save the playlist: " + e.getMessage())
+                        .showAndWait();
             }
         } catch (IOException e) {
             new Alert(Alert.AlertType.ERROR, "Could not open the playlist form.")
                     .showAndWait();
         }
     }
+
+    private void loadPlaylistsFromDatabase() {
+        PlaylistRow selectedRow = tablePlaylists.getSelectionModel().getSelectedItem();
+        int selectedId = selectedRow == null ? -1 : selectedRow.playlist.getPlaylistId();
+
+        try {
+            List<PlaylistRow> rows = new ArrayList<>();
+            for (Playlist playlist : playlistManager.getAllPlaylists()) {
+                rows.add(new PlaylistRow(playlist));
+            }
+
+            tablePlaylists.getSelectionModel().clearSelection();
+            tablePlaylists.getItems().setAll(rows);
+            showPlaylistSongs(List.of());
+
+            for (PlaylistRow row : rows) {
+                if (row.playlist.getPlaylistId() == selectedId) {
+                    tablePlaylists.getSelectionModel().select(row);
+                    break;
+                }
+            }
+        } catch (java.sql.SQLException e) {
+            new Alert(Alert.AlertType.ERROR, "Could not load playlists: " + e.getMessage())
+                    .showAndWait();
+        }
+    }
+
 
     private String getPlaylistTime(List<Song> songs) //for time playlist collumn
     {
@@ -495,7 +540,16 @@ public class MyTunesController {
             return;
         }
 
-        playlist.songs.remove(index);
+        Song song = playlist.songs.get(index);
+
+        try {
+            playlistManager.deleteSongFromPlaylist(playlist.playlist.getPlaylistId(), song.getId());
+            playlist.songs.remove(index);
+        } catch (java.sql.SQLException e) {
+            new Alert(Alert.AlertType.ERROR, "Could not remove the song: " + e.getMessage())
+                    .showAndWait();
+            return;
+        }
         showPlaylistSongs(playlist.songs);
 
         // Update the song count and total duration in the playlist table.
@@ -514,7 +568,14 @@ public class MyTunesController {
         }
 
         // Add the song to the selected playlist and refresh both views.
-        playlist.songs.add(song);
+        try {
+            playlistManager.addSongToPlaylist(playlist.playlist.getPlaylistId(), song.getId());
+            playlist.songs.add(song);
+        } catch (java.sql.SQLException e) {
+            new Alert(Alert.AlertType.ERROR, "Could not add the song: " + e.getMessage())
+                    .showAndWait();
+            return;
+        }
         showPlaylistSongs(playlist.songs);
         tablePlaylists.refresh();
     }
