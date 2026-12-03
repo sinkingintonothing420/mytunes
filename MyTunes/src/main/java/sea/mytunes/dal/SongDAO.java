@@ -12,7 +12,8 @@ public class SongDAO {
     private final String sql = "SELECT * FROM Song";
     private final String add =
             "INSERT INTO Song (title, artist, category, time, filePath) VALUES (?, ?, ?, ?, ?)";
-    private final String update = "UPDATE Song SET title = ?, artist = ?, category = ?, time = ? WHERE song_id = ?";
+    private final String update =
+            "UPDATE Song SET title = ?, artist = ?, category = ?, time = ?, filePath = ? WHERE song_id = ?";
     private final String del = "DELETE FROM Song WHERE song_id = ?";
 
 
@@ -74,7 +75,8 @@ public class SongDAO {
                     int minutes = Integer.parseInt(parts[0]);
                     int seconds = Integer.parseInt(parts[1]);
                     stmt.setInt(4, minutes * 60 + seconds);
-                    stmt.setInt(5, songId);
+                    stmt.setString(5, song.getFilePath());
+                    stmt.setInt(6, songId);
                     stmt.executeUpdate();
 
                 }

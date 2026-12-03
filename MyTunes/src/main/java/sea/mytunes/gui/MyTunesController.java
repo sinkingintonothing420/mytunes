@@ -609,6 +609,17 @@ public class MyTunesController {
 
         // Remove the song only after the user confirms.
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            try
+            {
+                songManager.deleteSong(selectedSong.getId());
+            }
+            catch (Exception e)
+            {
+                new Alert(Alert.AlertType.ERROR, "Could not delete the song: " + e.getMessage())
+                        .showAndWait();
+                return;
+            }
+
             allSongs.remove(selectedSong);
 
             // Remove every occurrence of the song from all playlists.
@@ -683,6 +694,19 @@ public class MyTunesController {
                 loadSongsFromDatabase();
                 return;
             } else {
+                savedSong.setId(originalSong.getId());
+
+                try
+                {
+                    songManager.editSong(savedSong);
+                }
+                catch (Exception e)
+                {
+                    new Alert(Alert.AlertType.ERROR, "Could not update the song: " + e.getMessage())
+                            .showAndWait();
+                    return;
+                }
+
                 int originalIndex = allSongs.indexOf(originalSong);
                 allSongs.set(originalIndex, savedSong);
 
