@@ -60,7 +60,14 @@ public class PlaylistManager {
 
     //adds a song to the end of the playlist
     public void addSongToPlaylist(int playlistId, int songId) throws SQLException {
-        int position = playlistSongDAO.getSongsFromPlaylist(playlistId).size();
+        List<Song> current = playlistSongDAO.getSongsFromPlaylist(playlistId);
+        for(Song song : current){
+            if(song.getId() == songId){
+                return;
+            }
+        }
+
+        int position = current.size();
         PlaylistSong ps = new PlaylistSong(playlistId, songId, position);
         playlistSongDAO.addPlaylistSong(ps);
     }

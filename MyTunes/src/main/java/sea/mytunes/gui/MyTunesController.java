@@ -11,6 +11,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 import sea.mytunes.be.Song;
+import sea.mytunes.bll.MusicManager;
 import sea.mytunes.bll.SongManager;
 import sea.mytunes.be.Playlist;
 import sea.mytunes.bll.PlaylistManager;
@@ -38,7 +39,7 @@ public class MyTunesController {
 
     // Keep the player and the song loaded in it.
     private MediaPlayer player;
-    private Song currentSong;
+
 
     // Left: Playlist fields
     @FXML
@@ -74,6 +75,7 @@ public class MyTunesController {
     // Keep every song here, even when the filter hides some rows.
     private final ArrayList<Song> allSongs = new ArrayList<>();
     private final SongManager songManager = new SongManager();
+    private final MusicManager musicManager = new MusicManager();
 
     // An empty search means the table shows all songs.
     private String activeSearch = "";
@@ -121,7 +123,7 @@ public class MyTunesController {
                 new SimpleStringProperty(String.valueOf(cell.getValue().songs.size())));
 
         colPlaylistTime.setCellValueFactory(cell ->
-                new SimpleStringProperty(getPlaylistTime(cell.getValue().songs)));
+                new SimpleStringProperty(playlistManager.getPlaylistTime(cell.getValue().songs)));
 
         tablePlaylists.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldPlaylist, selectedPlaylist) ->
@@ -162,8 +164,7 @@ public class MyTunesController {
     // Top: Playback controls
 
     private boolean playFromPlaylist;
-    private List<Song> playbackList = List.of();
-    private int playbackIndex = -1;
+
 
     private void setupPlaybackSelection() {
         // Remember the last list the user interacted with.
@@ -215,12 +216,16 @@ public class MyTunesController {
 
         // Pause or resume when Play is pressed on the same song.
         if (player != null && (selectedSong == null
-                || (selectedSong == currentSong && songs == playbackList && index == playbackIndex))) {
-            if (player.getStatus() == MediaPlayer.Status.PLAYING) {
-                player.pause();
-            } else {
-                player.play();
+                || (selectedSong == musicManager.getCurrentSong() && index == musicManager.getPlaybackIndex()))) {
+            if(player == null){
+                return;
             }
+            if (musicManager.playPauseSong()){
+                player.play();
+            } else{
+                player.pause();
+            }
+
             return;
         }
 
@@ -235,17 +240,23 @@ public class MyTunesController {
     }
 
     private boolean playSong(List<Song> songs, int index) {
-        Song song = songs.get(index);
-        String path = song.getFilePath();
+        Song song = musicManager.playSong(songs, index);
 
-        if (path == null || path.isBlank() || !new File(path).isFile()) {
-            new Alert(Alert.AlertType.WARNING, "Choose an audio file for this song first.")
-                    .showAndWait();
+        if (song == null) {
+            new Alert(Alert.AlertType.WARNING, "Choose an audio file for this song first.").showAndWait();
+            return false;
+        }
+
+        return loadAndPlayMedia(song);
+    }
+
+    private boolean loadAndPlayMedia(Song song){
+        if(song == null){
             return false;
         }
 
         try {
-            Media media = new Media(new File(path).toURI().toString());
+            Media media = new Media(new File(song.getFilePath()).toURI().toString());
             MediaPlayer newPlayer = new MediaPlayer(media);
 
             if (player != null) {
@@ -254,9 +265,7 @@ public class MyTunesController {
 
             // Keep the source list and position for Previous, Next and autoplay.
             player = newPlayer;
-            currentSong = song;
-            playbackList = songs;
-            playbackIndex = index;
+
 
             lblNowPlayingTitle.setText(song.getTitle());
             lblNowPlayingArtist.setText(song.getArtist());
@@ -306,7 +315,7 @@ public class MyTunesController {
             newPlayer.setOnError(() -> {
                 if (player == newPlayer) {
                     player = null;
-                    currentSong = null;
+                    musicManager.getCurrentSong();
                     newPlayer.dispose();
                     btnPlay.setText("▶");
                     new Alert(Alert.AlertType.ERROR, "Could not play this audio file.")
@@ -329,7 +338,28 @@ public class MyTunesController {
         }
     }
 
-    private boolean playNeighborSong(int direction) {
+    private boolean playNeighborSong(int direction){
+        Song next = direction > 0 ? musicManager.skipSong() : musicManager.previousSong();
+
+        if(next == null){
+            return false;
+        }
+
+        if(!loadAndPlayMedia(next)){
+            return false;
+        }
+
+        int newIndex = musicManager.getPlaybackIndex();
+        if (playFromPlaylist) {
+            listPlaylistSongs.getSelectionModel().select(newIndex);
+        } else{
+            tableSongs.getSelectionModel().select(newIndex);
+        }
+
+        return true;
+
+    }
+    /*private boolean playNeighborSong(int direction) {
         if (currentSong == null) {
             return false;
         }
@@ -361,7 +391,7 @@ public class MyTunesController {
         }
 
         return true;
-    }
+    }*/
 
     private String formatPlaybackTime(double time) {
         long totalSeconds = (long) time;
@@ -502,7 +532,7 @@ public class MyTunesController {
     }
 
 
-    private String getPlaylistTime(List<Song> songs) //for time playlist collumn
+    /*private String getPlaylistTime(List<Song> songs) //for time playlist collumn
     {
         long totalSeconds = 0;
 
@@ -516,7 +546,7 @@ public class MyTunesController {
         long seconds = totalSeconds % 60;
 
         return String.format(Locale.ROOT, "%d:%02d", minutes, seconds);
-    }
+    }*/
 
     // Middle: Songs in the selected playlist
 
@@ -701,13 +731,13 @@ public class MyTunesController {
             }
 
             // Release the loaded song so it cannot be resumed after deletion.
-            if (currentSong != null && currentSong.getId() == selectedSong.getId()) {
+            if (musicManager.getCurrentSong() != null && musicManager.getCurrentSong().getId() == selectedSong.getId()) {
                 if (player != null) {
                     player.dispose();
                     player = null;
                 }
 
-                currentSong = null;
+                musicManager.clearCurrentSong();
                 btnPlay.setText("▶");
                 lblNowPlayingTitle.setText("No song selected");
                 lblNowPlayingArtist.setText("Unknown artist");
@@ -788,9 +818,7 @@ public class MyTunesController {
                     playlist.songs.replaceAll(song -> song == originalSong ? savedSong : song);
                 }
 
-                if (currentSong == originalSong) {
-                    currentSong = savedSong;
-                }
+                musicManager.updateCurrentSongReference(savedSong);
 
                 PlaylistRow selectedPlaylist = tablePlaylists.getSelectionModel().getSelectedItem();
                 showPlaylistSongs(selectedPlaylist == null ? List.of() : selectedPlaylist.songs);
@@ -823,7 +851,15 @@ public class MyTunesController {
 
     private void refreshSongTable() {
 
-        // Rebuild the visible rows from the full list.
+        try {
+            List<Song> visible = activeSearch.isEmpty() ? allSongs : songManager.searchSongs(activeSearch);
+            tableSongs.getItems().setAll(visible);
+            tableSongs.sort();
+        } catch (java.sql.SQLException e) {
+            new Alert(Alert.AlertType.ERROR, "Coudl not search songs: " + e.getMessage()).showAndWait();
+        }
+    }
+        /*// Rebuild the visible rows from the full list.
         tableSongs.getItems().clear();
 
         for (Song song : allSongs) {
@@ -839,7 +875,7 @@ public class MyTunesController {
 
         // Keep the sort chosen through the table headers.
         tableSongs.sort();
-    }
+    }*/
 
     // Shared duration helper
 

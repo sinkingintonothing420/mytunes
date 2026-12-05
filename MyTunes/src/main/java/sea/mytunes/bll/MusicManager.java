@@ -1,7 +1,5 @@
 package sea.mytunes.bll;
 
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer;
 import sea.mytunes.be.Song;
 
 import java.io.File;
@@ -9,14 +7,14 @@ import java.util.List;
 
 public class MusicManager {
 
-    private MediaPlayer player;
     private List<Song> playbackList;
     private int playbackIndex = -1;
+    private Song currentSong;
+    private boolean playing = false;
 
     //plays a list of songs, beginning at the selected index(song)
-    public MediaPlayer playSong(List<Song> songs, int startIndex){
-        // if playlist is empty, doesnt play
-        if(songs == null || songs.isEmpty()){
+    public Song playSong(List<Song> songs, int startIndex){
+        if (songs == null || songs.isEmpty()){
             return null;
         }
 
@@ -32,83 +30,88 @@ public class MusicManager {
     }
 
     //pauses song if its playing, plays if its paused
-    public void PlayPauseSong(){
-        if(player == null){
-            return;
+    public boolean playPauseSong(){
+        if(getCurrentSong() == null){
+            return false;
         }
 
-        if(player.getStatus() == MediaPlayer.Status.PLAYING){
-            player.pause();
-        } else{
-            player.play();
-        }
+        playing = !playing;
+        return playing;
     }
 
-    //skipping to the next song in queue
-    public void skipSong() {
-
-        //checks if its not the last song
-        if (playbackIndex + 1 < playbackList.size()) {
-            playbackIndex++;
-            loadCurrent();
-        }
+    public Song skipSong(){
+        return getNeighborSong(1);
     }
 
-    //goes back to previous song in the queue
-    public void previousSong(){
-
-        //checks if its not the first song
-        if(playbackIndex > 0){
-            playbackIndex--;
-            loadCurrent();
-        }
+    public Song previousSong(){
+        return getNeighborSong(-1);
     }
 
-    //helper method that loads file and creates mediaplayer
-    private MediaPlayer loadCurrent(){
-        Song song = playbackList.get(playbackIndex);
-
-        File file = new File(song.getFilePath());
-
-        //if file was moved or deleted it stops here
-        if(!file.isFile()){
+    private Song getNeighborSong(int direction){
+        if(currentSong == null || playbackList == null || playbackList.isEmpty()){
             return null;
         }
 
-        //stop and remove old player to prevent playing multiple songs at once
-        if(player != null){
-            player.stop();
-            player.dispose();
+        int index = playbackIndex;
+        if(index < 0 || index >= playbackList.size() || playbackList.get(index).getId() != currentSong.getId()){
+            index = playbackList.indexOf(currentSong);
         }
 
-        //create a new player and play
-        player = new MediaPlayer(new Media(file.toURI().toString()));
-        player.play();
-        return player;
+        int nextIndex = index + direction;
+        if(index < 0 || nextIndex < 0 || nextIndex >= playbackList.size()){
+            return null;
+        }
+
+        Song candidate = playbackList.get(nextIndex);
+        if(!isValidAudioFile(candidate)){
+            return null;
+        }
+
+        playbackIndex = nextIndex;
+        currentSong = candidate;
+        return currentSong;
     }
+
+    private Song loadCurrent(){
+        Song candidate = playbackList.get(playbackIndex);
+        if(!isValidAudioFile(candidate)){
+            playing = false;
+            return null;
+        }
+
+        currentSong = candidate;
+        playing = true;
+        return currentSong;
+    }
+
+    public boolean isValidAudioFile(Song song){
+        if(song == null || song.getFilePath() == null || song.getFilePath().isBlank()){
+            return false;
+        }
+        return new File(song.getFilePath()).isFile();
+    }
+
+
 
     //returns the song currently playing
     public Song getCurrentSong(){
-        if(playbackIndex < 0 || playbackIndex >= playbackList.size()){
-            return null;
-        }
-
-        return playbackList.get(playbackIndex);
+        return currentSong;
     }
 
-    //checking if something is currently playing
-    public boolean isPlaying(){
-        return player != null && player.getStatus() == MediaPlayer.Status.PLAYING;
+    public void updateCurrentSongReference(Song updatedSong) {
+        if (currentSong != null && updatedSong != null && currentSong.getId() == updatedSong.getId()) {
+            currentSong = updatedSong;
+        }
+    }
+
+    public int getPlaybackIndex(){
+        return playbackIndex;
     }
 
 
-    //stops the music and "cleans" player
-    public void dispose(){
-        if(player != null){
-            player.stop();
-            player.dispose();
-            player = null;
-        }
+    public void clearCurrentSong(){
+        currentSong = null;
+        playbackIndex = -1;
     }
 
 }
