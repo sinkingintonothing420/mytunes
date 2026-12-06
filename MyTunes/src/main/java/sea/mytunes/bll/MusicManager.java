@@ -10,7 +10,7 @@ public class MusicManager {
     private List<Song> playbackList;
     private int playbackIndex = -1;
     private Song currentSong;
-    private boolean playing = false;
+
 
     //plays a list of songs, beginning at the selected index(song)
     public Song playSong(List<Song> songs, int startIndex){
@@ -29,15 +29,6 @@ public class MusicManager {
         return loadCurrent();
     }
 
-    //pauses song if its playing, plays if its paused
-    public boolean playPauseSong(){
-        if(getCurrentSong() == null){
-            return false;
-        }
-
-        playing = !playing;
-        return playing;
-    }
 
     public Song skipSong(){
         return getNeighborSong(1);
@@ -74,13 +65,13 @@ public class MusicManager {
 
     private Song loadCurrent(){
         Song candidate = playbackList.get(playbackIndex);
+
         if(!isValidAudioFile(candidate)){
-            playing = false;
+            currentSong = null;
             return null;
         }
 
         currentSong = candidate;
-        playing = true;
         return currentSong;
     }
 
@@ -111,7 +102,9 @@ public class MusicManager {
 
     public void clearCurrentSong(){
         currentSong = null;
+        playbackList = null;
         playbackIndex = -1;
+
     }
 
 }

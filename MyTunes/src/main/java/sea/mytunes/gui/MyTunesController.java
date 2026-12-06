@@ -217,13 +217,10 @@ public class MyTunesController {
         // Pause or resume when Play is pressed on the same song.
         if (player != null && (selectedSong == null
                 || (selectedSong == musicManager.getCurrentSong() && index == musicManager.getPlaybackIndex()))) {
-            if(player == null){
-                return;
-            }
-            if (musicManager.playPauseSong()){
-                player.play();
-            } else{
+            if(player.getStatus() == MediaPlayer.Status.PLAYING){
                 player.pause();
+            } else{
+                player.play();
             }
 
             return;
@@ -315,7 +312,7 @@ public class MyTunesController {
             newPlayer.setOnError(() -> {
                 if (player == newPlayer) {
                     player = null;
-                    musicManager.getCurrentSong();
+                    musicManager.clearCurrentSong();
                     newPlayer.dispose();
                     btnPlay.setText("▶");
                     new Alert(Alert.AlertType.ERROR, "Could not play this audio file.")
