@@ -54,7 +54,7 @@ public class SongFormController
         // Update the path only if the user chose a file.
         if (selectedFile != null)
         {
-            txtFile.setText(selectedFile.getAbsolutePath());
+            txtFile.setText("songs/lp/" + selectedFile.getName());
             fillAudioDetails(selectedFile);
         }
     }
