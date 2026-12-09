@@ -16,7 +16,7 @@ public class SongDAO {
             "UPDATE Song SET title = ?, artist = ?, category = ?, time = ?, filePath = ? WHERE song_id = ?";
     private final String del = "DELETE FROM Song WHERE song_id = ?";
 
-
+    // gets all songs from database and returns songs to song list
     public List<Song> getAllSongs() throws SQLException{
         DatabaseConnect db = new DatabaseConnect();
         List<Song> songs = new ArrayList<>();
@@ -44,6 +44,8 @@ public class SongDAO {
             }
         return songs;
     }
+
+        // Add songs to database
         public void addSong(Song song) throws SQLException {
             DatabaseConnect db = new DatabaseConnect();
 
@@ -59,6 +61,7 @@ public class SongDAO {
             }
         }
 
+            // Update songs in the database
             public void updateSong ( int songId, Song song) throws SQLException {
                 DatabaseConnect db = new DatabaseConnect();
 
@@ -76,6 +79,7 @@ public class SongDAO {
                 }
             }
 
+            // Delete song from database
             public void deleteSong ( int songId) throws SQLException{
                 DatabaseConnect db = new DatabaseConnect();
 
@@ -88,7 +92,7 @@ public class SongDAO {
 
 
             }
-
+    // Search option searches songs in database. returns matches
     public List<Song> searchSongs(String searchText) throws SQLException {
         String query = searchText.trim().toLowerCase(java.util.Locale.ROOT);
         List<Song> matches = new ArrayList<>();

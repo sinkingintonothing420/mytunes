@@ -15,6 +15,8 @@ public class PlaylistDAO {
     private final String update = "UPDATE Playlist SET name = ? WHERE playlist_id = ?";
     private final String del = "DELETE FROM Playlist WHERE playlist_id = ?";
 
+
+    // Connects to database and searches playlistId and returns the named playlist
     public List<Playlist> getAllPlaylists() throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
         List<Playlist> playlists = new ArrayList<>();
@@ -35,6 +37,8 @@ public class PlaylistDAO {
         }
         return playlists;
     }
+
+    // Creates a new playlist (id is auto incremented)
     public void addPlaylist(Playlist playlist) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
 
@@ -46,6 +50,7 @@ public class PlaylistDAO {
         }
     }
 
+    // Updates playlist
     public void updatePlaylist(int playlistId, Playlist playlist) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
 
@@ -58,6 +63,8 @@ public class PlaylistDAO {
 
         }
     }
+
+    // Deletes playlist by id
     public void deletePlaylist (int playlistId) throws SQLException{
         DatabaseConnect db = new DatabaseConnect();
 

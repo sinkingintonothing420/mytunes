@@ -18,6 +18,7 @@ public class PlaylistSongDAO {
     private final String del = "DELETE FROM PlaylistSong WHERE playlist_id = ? AND song_id = ?";
     private final String delall = "DELETE FROM PlaylistSong Where song_id =?";
 
+    // Connects to database and gets songs from selected playlist.
     public List<Song> getSongsFromPlaylist(int playlistId) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
         List<Song> playlistsongs = new ArrayList<>();
@@ -47,6 +48,8 @@ public class PlaylistSongDAO {
         }
         return playlistsongs;
     }
+
+    // adds playlist and song to a position where it can be rotated later or deleted.
     public void addPlaylistSong(PlaylistSong playlistsong) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
 
@@ -60,9 +63,11 @@ public class PlaylistSongDAO {
         }
     }
 
+
+    // Allows positions to be swapped with neighbor song.
     public void swapSongPositions(int playlistId, int firstSongId, int secondSongId)
             throws SQLException {
-        // Each song takes the position of its neighbour.
+        // Each song takes the position of its neighbor.
         String sql = """
             UPDATE song
             SET [position] = neighbour.[position]
@@ -90,6 +95,7 @@ public class PlaylistSongDAO {
         }
     }
 
+    
     public void updatePlaylistSong(int playlistId, PlaylistSong playlistsong) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
 
@@ -102,6 +108,8 @@ public class PlaylistSongDAO {
             stmt.executeUpdate();
         }
     }
+
+    // Allows songs to removed form playlist
     public void removeSongFromPlaylist (int playlistId, int songId) throws SQLException{
         DatabaseConnect db = new DatabaseConnect();
 
@@ -114,6 +122,7 @@ public class PlaylistSongDAO {
         }
     }
 
+    // allows songs to be deleted from player, while removing them from all playlists.
     public void removeSongFromAllPlaylist (int songId) throws SQLException{
         DatabaseConnect db = new DatabaseConnect();
 
