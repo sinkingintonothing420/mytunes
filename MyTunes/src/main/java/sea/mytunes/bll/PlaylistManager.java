@@ -58,9 +58,11 @@ public class PlaylistManager {
     }
 
 
-    //adds a song to the end of the playlist
+    //adds a song to the end of the playlist, if not already existing
     public void addSongToPlaylist(int playlistId, int songId) throws SQLException {
         List<Song> current = playlistSongDAO.getSongsFromPlaylist(playlistId);
+
+        //checks if song already exists
         for(Song song : current){
             if(song.getId() == songId){
                 return;
