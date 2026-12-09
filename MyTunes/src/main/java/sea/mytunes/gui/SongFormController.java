@@ -54,13 +54,23 @@ public class SongFormController
         // Update the path only if the user chose a file.
         if (selectedFile != null)
         {
-            txtFile.setText(selectedFile.getAbsolutePath());
+            var projectFolder = new File(".").toPath().toAbsolutePath().normalize();
+            var chosenPath = selectedFile.toPath().toAbsolutePath().normalize();
+
+            // Save a relative path for songs in the shared folder.
+            if (chosenPath.startsWith(projectFolder.resolve("songs/lp"))) {
+                txtFile.setText(projectFolder.relativize(chosenPath).toString().replace('\\', '/'));
+            } else {
+                txtFile.setText(chosenPath.toString());
+            }
             fillAudioDetails(selectedFile);
         }
     }
 
     private void fillAudioDetails(File file) {
         String path = file.getAbsolutePath();
+        // Remember the path displayed when this file was chosen.
+        String displayedPath = txtFile.getText();
 
         try
         {
@@ -75,7 +85,7 @@ public class SongFormController
                 try
                 {
                     // Ignore the result if the user has chosen a different file.
-                    if (!path.equals(txtFile.getText()))
+                    if (!displayedPath.equals(txtFile.getText()))
                     {
                         return;
                     }
