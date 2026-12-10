@@ -12,16 +12,15 @@ import java.util.List;
 
 public class PlaylistSongDAO {
 
-    private final String sql = "SELECT Song.* FROM Song JOIN PlaylistSong ON Song.song_id = PlaylistSong.song_id WHERE PlaylistSong.playlist_id =  ? ORDER BY PlaylistSong.position";
-    private final String add = "INSERT INTO PlaylistSong (playlist_id, song_id, position) VALUES (?,?,?)";
-    private final String update = "UPDATE PlaylistSong SET position = ? WHERE playlist_id = ? AND song_id = ?";
-    private final String del = "DELETE FROM PlaylistSong WHERE playlist_id = ? AND song_id = ?";
-    private final String delall = "DELETE FROM PlaylistSong Where song_id =?";
-
-    // Connects to database and gets songs from selected playlist.
+    // Returns all songs in a playlist, ordered by position
     public List<Song> getSongsFromPlaylist(int playlistId) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
         List<Song> playlistsongs = new ArrayList<>();
+
+        String sql = """
+        SELECT Song.* FROM Song JOIN PlaylistSong ON Song.song_id = PlaylistSong.song_id
+        WHERE PlaylistSong.playlist_id =  ? ORDER BY PlaylistSong.position
+        """;
 
         try(Connection con = db.getConnection();
             PreparedStatement stmt = con.prepareStatement(sql)){
@@ -49,9 +48,11 @@ public class PlaylistSongDAO {
         return playlistsongs;
     }
 
-    // adds playlist and song to a position where it can be rotated later or deleted.
+    // Adds a song to a playlist
     public void addPlaylistSong(PlaylistSong playlistsong) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
+
+        String add = "INSERT INTO PlaylistSong (playlist_id, song_id, position) VALUES (?,?,?)";
 
         try (Connection con = db.getConnection();
              PreparedStatement stmt = con.prepareStatement(add)) {
@@ -64,7 +65,7 @@ public class PlaylistSongDAO {
     }
 
 
-    // Allows positions to be swapped with neighbor song.
+    // Swaps positions of two songs in a playlist
     public void swapSongPositions(int playlistId, int firstSongId, int secondSongId)
             throws SQLException {
         // Each song takes the position of its neighbor.
@@ -95,23 +96,11 @@ public class PlaylistSongDAO {
         }
     }
 
-    
-    public void updatePlaylistSong(int playlistId, PlaylistSong playlistsong) throws SQLException {
-        DatabaseConnect db = new DatabaseConnect();
-
-        try (Connection con = db.getConnection();
-             PreparedStatement stmt = con.prepareStatement(update)) {
-
-            stmt.setInt(1, playlistsong.getPosition());
-            stmt.setInt(2, playlistId);
-            stmt.setInt(3, playlistsong.getSongId());
-            stmt.executeUpdate();
-        }
-    }
-
-    // Allows songs to removed form playlist
+    // Allows songs to be removed from a playlist
     public void removeSongFromPlaylist (int playlistId, int songId) throws SQLException{
         DatabaseConnect db = new DatabaseConnect();
+
+        String del = "DELETE FROM PlaylistSong WHERE playlist_id = ? AND song_id = ?";
 
         try (Connection con = db.getConnection();
              PreparedStatement stmt = con.prepareStatement(del)) {
@@ -122,9 +111,11 @@ public class PlaylistSongDAO {
         }
     }
 
-    // allows songs to be deleted from player, while removing them from all playlists.
+    // Removes a song from all playlists
     public void removeSongFromAllPlaylist (int songId) throws SQLException{
         DatabaseConnect db = new DatabaseConnect();
+
+       String delall = "DELETE FROM PlaylistSong Where song_id =?";
 
         try (Connection con = db.getConnection();
              PreparedStatement stmt = con.prepareStatement(delall)) {

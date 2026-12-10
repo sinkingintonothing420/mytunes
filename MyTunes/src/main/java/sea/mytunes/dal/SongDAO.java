@@ -9,17 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SongDAO {
-    private final String sql = "SELECT * FROM Song";
-    private final String add =
-            "INSERT INTO Song (title, artist, category, time, filePath) VALUES (?, ?, ?, ?, ?)";
-    private final String update =
-            "UPDATE Song SET title = ?, artist = ?, category = ?, time = ?, filePath = ? WHERE song_id = ?";
-    private final String del = "DELETE FROM Song WHERE song_id = ?";
 
-    // gets all songs from database and returns songs to song list
+    // Returns all songs from database
     public List<Song> getAllSongs() throws SQLException{
         DatabaseConnect db = new DatabaseConnect();
         List<Song> songs = new ArrayList<>();
+
+        String sql = "SELECT * FROM Song";
 
         try(Connection con = db.getConnection();
             PreparedStatement stmt = con.prepareStatement(sql);
@@ -45,9 +41,11 @@ public class SongDAO {
         return songs;
     }
 
-        // Add songs to database
+        // Adds a new song to database.
         public void addSong(Song song) throws SQLException {
             DatabaseConnect db = new DatabaseConnect();
+
+            String add = "INSERT INTO Song (title, artist, category, time, filePath) VALUES (?, ?, ?, ?, ?)";
 
             try (Connection con = db.getConnection();
                  PreparedStatement stmt = con.prepareStatement(add)) {
@@ -61,9 +59,14 @@ public class SongDAO {
             }
         }
 
-            // Update songs in the database
+            // Updates a song in the database.
             public void updateSong ( int songId, Song song) throws SQLException {
                 DatabaseConnect db = new DatabaseConnect();
+
+                String update = """ 
+                    UPDATE Song SET title = ?, artist = ?, category = ?, time = ?, filePath = ?
+                    WHERE song_id = ?
+                    """;
 
                 try (Connection con = db.getConnection();
                      PreparedStatement stmt = con.prepareStatement(update)) {
@@ -79,9 +82,11 @@ public class SongDAO {
                 }
             }
 
-            // Delete song from database
+            // Deletes a song from database by id.
             public void deleteSong ( int songId) throws SQLException{
                 DatabaseConnect db = new DatabaseConnect();
+
+                String del = "DELETE FROM Song WHERE song_id = ?";
 
                 try (Connection con = db.getConnection();
                      PreparedStatement stmt = con.prepareStatement(del)) {
@@ -92,7 +97,7 @@ public class SongDAO {
 
 
             }
-    // Search option searches songs in database. returns matches
+    // Return songs matching title or artist.
     public List<Song> searchSongs(String searchText) throws SQLException {
         String query = searchText.trim().toLowerCase(java.util.Locale.ROOT);
         List<Song> matches = new ArrayList<>();
