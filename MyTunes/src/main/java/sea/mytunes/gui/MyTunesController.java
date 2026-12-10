@@ -9,7 +9,6 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.util.Callback;
 import sea.mytunes.be.Song;
 import sea.mytunes.bll.MusicManager;
 import sea.mytunes.bll.SongManager;
@@ -356,39 +355,7 @@ public class MyTunesController {
         return true;
 
     }
-    /*private boolean playNeighborSong(int direction) {
-        if (currentSong == null) {
-            return false;
-        }
 
-        int index = playbackIndex;
-
-        // Find the song again if the list changed during playback.
-        if (index < 0 || index >= playbackList.size() || playbackList.get(index) != currentSong) {
-            index = playbackList.indexOf(currentSong);
-        }
-
-        int nextIndex = index + direction;
-        if (index < 0 || nextIndex < 0 || nextIndex >= playbackList.size()) {
-            return false;
-        }
-
-        if (!playSong(playbackList, nextIndex)) {
-            return false;
-        }
-
-        // Show the new selection in the list the song came from.
-        if (playbackList == tableSongs.getItems()) {
-            tableSongs.getSelectionModel().select(nextIndex);
-        } else {
-            PlaylistRow playlist = tablePlaylists.getSelectionModel().getSelectedItem();
-            if (playlist != null && playlist.songs == playbackList) {
-                listPlaylistSongs.getSelectionModel().select(nextIndex);
-            }
-        }
-
-        return true;
-    }*/
 
     private String formatPlaybackTime(double time) {
         long totalSeconds = (long) time;
@@ -529,21 +496,6 @@ public class MyTunesController {
     }
 
 
-    /*private String getPlaylistTime(List<Song> songs) //for time playlist collumn
-    {
-        long totalSeconds = 0;
-
-        // Add the duration of each song in seconds.
-        for (Song song : songs) {
-            totalSeconds += toSeconds(song.getTime());
-        }
-
-        // Convert the total back to minutes and seconds.
-        long minutes = totalSeconds / 60;
-        long seconds = totalSeconds % 60;
-
-        return String.format(Locale.ROOT, "%d:%02d", minutes, seconds);
-    }*/
 
     // Middle: Songs in the selected playlist
 
@@ -856,23 +808,8 @@ public class MyTunesController {
             new Alert(Alert.AlertType.ERROR, "Coudl not search songs: " + e.getMessage()).showAndWait();
         }
     }
-        /*// Rebuild the visible rows from the full list.
-        tableSongs.getItems().clear();
 
-        for (Song song : allSongs) {
-            String title = song.getTitle().toLowerCase(Locale.ROOT);
-            String artist = song.getArtist().toLowerCase(Locale.ROOT);
 
-            if (activeSearch.isEmpty()
-                    || title.contains(activeSearch)
-                    || artist.contains(activeSearch)) {
-                tableSongs.getItems().add(song);
-            }
-        }
-
-        // Keep the sort chosen through the table headers.
-        tableSongs.sort();
-    }*/
 
     // Shared duration helper
 
