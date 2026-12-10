@@ -10,14 +10,13 @@ import java.util.List;
 
 
 public class PlaylistDAO {
-    private final String sql = "SELECT * FROM Playlist";
-    private final String add = "INSERT INTO Playlist (name) VALUES (?)";
-    private final String update = "UPDATE Playlist SET name = ? WHERE playlist_id = ?";
-    private final String del = "DELETE FROM Playlist WHERE playlist_id = ?";
 
+    // Returns all playlists from database.
     public List<Playlist> getAllPlaylists() throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
         List<Playlist> playlists = new ArrayList<>();
+
+        String sql = "SELECT * FROM Playlist";
 
         try(Connection con = db.getConnection();
             PreparedStatement stmt = con.prepareStatement(sql);
@@ -35,8 +34,12 @@ public class PlaylistDAO {
         }
         return playlists;
     }
+
+    // Adds a new playlist to database.
     public void addPlaylist(Playlist playlist) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
+
+        String add = "INSERT INTO Playlist (name) VALUES (?)";
 
         try (Connection con = db.getConnection();
              PreparedStatement stmt = con.prepareStatement(add)) {
@@ -46,8 +49,11 @@ public class PlaylistDAO {
         }
     }
 
+    // Updates an existing playlist.
     public void updatePlaylist(int playlistId, Playlist playlist) throws SQLException {
         DatabaseConnect db = new DatabaseConnect();
+
+        String update = "UPDATE Playlist SET name = ? WHERE playlist_id = ?";
 
         try (Connection con = db.getConnection();
              PreparedStatement stmt = con.prepareStatement(update)) {
@@ -58,8 +64,12 @@ public class PlaylistDAO {
 
         }
     }
+
+    // Deletes playlist by id.
     public void deletePlaylist (int playlistId) throws SQLException{
         DatabaseConnect db = new DatabaseConnect();
+
+        String del = "DELETE FROM Playlist WHERE playlist_id = ?";
 
         try (Connection con = db.getConnection();
              PreparedStatement stmt = con.prepareStatement(del)) {
